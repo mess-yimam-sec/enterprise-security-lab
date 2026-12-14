@@ -17,3 +17,8 @@ override.tf
 override.tf.json
 *_override.tf
 *_override.tf.json
+# Generated CloudTrail reports
+cloudtrail_report.csv
+# Python cache and compiled files
+__pycache__/
+*.py[cod]
