@@ -1,51 +1,87 @@
 # Enterprise Security Lab
 
-Here I want to show you what happens when you build a cloud environment with security in mind from the beginning?
+**What happens when you build a cloud environment with security in mind from the beginning?**
 
-This is my hands-on Enterprise Security Lab --- an evolving AWS environment where I am putting cloud security, identity, Infrastructure
-as Code, CI/CD, monitoring, automation, and incident response into practice.
+This is my hands-on Enterprise Security Lab — an evolving AWS environment where I am putting cloud security, identity, infrastructure as code, CI/CD, network monitoring, Python automation, and incident response into practice.
 
-Rather than building isolated demos, I'm connecting the pieces so that each layer supports the next one. The project is being built
-incrementally, with each milestone adding another part of the security architecture.
+Rather than building isolated demos, I am connecting the pieces so that each layer supports the next one. The environment is being developed incrementally, with each milestone adding another part of the security architecture.
 
-## Where the project is today
-The identity, Infrastructure as Code, and CI/CD foundation is now in
-place.
-So far, I have built and tested:
-* AWS IAM, MFA, and STS authentication
-*IAM roles and least-privilege access
-* GitHub Actions authentication to AWS using OIDC
-* Terraform-managed AWS networking
-* A protected main branch and pull-request workflow
-* Terraform validation and planning through GitHub Actions
-* Remote Terraform state in Amazon S3
-* S3 versioning and public-access protection for Terraform state
-* Separate Terraform Plan and Apply workflows
-* A dedicated Terraform deployment IAM role
-* A protected terraform-deploy environment
-* Approval before infrastructure deployment
-* Controlled Terraform Apply using temporary AWS STS credentials
+The goal is to move beyond individual AWS services and build a practical understanding of how secure cloud infrastructure is designed, deployed, monitored, and investigated.
 
-  The current focus is AWS network security architecture.
+## Where the project stands
+
+The lab has progressed from its identity and CI/CD foundation into network security, private infrastructure access, and Python-based security automation.
+
+### Implemented and tested
+
+**Identity and secure access**
+- AWS IAM, MFA, and STS authentication.
+- IAM roles and least-privilege access.
+- GitHub Actions authentication to AWS using OIDC federation.
+- Temporary AWS credentials instead of long-lived access keys in CI/CD workflows.
+
+**Infrastructure as Code and CI/CD**
+- Terraform-managed AWS networking.
+- Protected `main` branch and pull-request workflow.
+- Terraform formatting, validation, and planning through GitHub Actions.
+- Remote Terraform state in Amazon S3.
+- S3 versioning and public-access protection for Terraform state.
+- Separate Terraform Plan and Apply security boundaries.
+- Dedicated Terraform deployment IAM role.
+- Protected deployment environment and approval-controlled infrastructure deployment.
+
+**Network security and monitoring**
+- VPC networking foundation with public and private subnet architecture.
+- VPC Flow Logs for network traffic visibility.
+- CloudWatch Logs for flow log investigation.
+- Investigation of network traffic records, including ACCEPT and REJECT actions.
+
+**Secure private infrastructure access**
+- Private EC2 access using AWS Systems Manager Session Manager.
+- Private instance architecture without a public IP address.
+- SSM interface endpoints.
+- IAM instance profile and security group controls for private access.
+
+**Python security automation**
+- Python-based CloudTrail retrieval and event-processing exercises.
+- Detection of selected sensitive AWS API activities.
+- Reusable severity classification logic.
+- Integrated sample-based detection, finding enrichment, and security reporting.
+- Separation of detection, classification, and reporting into reusable Python modules.
+
+The Python detection and reporting workflow currently uses sample CloudTrail-style events. Connecting that integrated workflow to live CloudTrail data is a next step.
 
 ## Start here
 
 If you are new to the project, these are the best places to begin:
-CI/CD validation is now tested through GitHub Actions using AWS OIDC and remote Terraform state.
 
-**Identity and CI/CD**
-GitHub Actions authenticates to AWS through OIDC rather than storing long-lived AWS access keys.
+**Identity and authentication**
 
-**Infrastructure**
-Terraform provisions and manages the AWS networking foundation.
+Explore how IAM, STS, and GitHub OIDC establish workload identity and temporary AWS access.
 
-**State management**
-Terraform state is stored remotely in Amazon S3 with versioning and public-access protection.
+**Infrastructure and CI/CD**
 
-**Git workflow**
-Infrastructure changes move through feature branches, pull requests, automated checks, and a protected `main` branch.
+See how Terraform and GitHub Actions are used to validate, plan, and deploy infrastructure through controlled workflows.
+
+**Network security**
+
+Explore the VPC architecture, private subnet design, VPC Flow Logs, and network traffic investigation.
+
+**Private infrastructure access**
+
+See how AWS Systems Manager Session Manager provides access to private EC2 instances without requiring public IP addresses or inbound SSH access.
+
+**Python security automation**
+
+Explore the development of reusable Python components for CloudTrail event detection, severity classification, finding enrichment, and reporting.
+
+For implementation details and troubleshooting lessons, see the [documentation directory](./docs/README.md).
 
 ## How the pieces fit together
+
+The lab connects source control, workload identity, infrastructure validation, and AWS deployment.
+
+```text
 Developer
     |
     v
@@ -63,7 +99,7 @@ GitHub Actions
     |      AWS IAM Role
     |         |
     |         v
-    |   Temporary Credentials
+    |   Temporary STS Credentials
     |
     +---- Terraform CI
               |
@@ -77,23 +113,82 @@ GitHub Actions
               |
               v
         AWS Infrastructure
+```
+
+Infrastructure deployment follows a separate controlled workflow, with a dedicated IAM role and protected deployment environment.
+
+The security architecture also extends beyond deployment:
+
+```text
+AWS Infrastructure
+       |
+       +---- IAM and Access Controls
+       |
+       +---- Network Security
+       |         |
+       |         v
+       |    VPC Flow Logs
+       |         |
+       |         v
+       |    CloudWatch Logs
+       |
+       +---- Private EC2 Access
+       |         |
+       |         v
+       |    Systems Manager
+       |
+       +---- CloudTrail
+                 |
+                 v
+          Python Automation
+                 |
+                 v
+          Event Detection
+                 |
+                 v
+          Severity Classification
+                 |
+                 v
+          Security Reporting
+```
+
+The Python workflow is currently tested with sample event records; live CloudTrail integration remains future work.
+
 This is the part of the project I find most valuable: the security controls are connected instead of treated as separate exercises.
 
-## A closer look at the current infrastructure
+## A closer look at the infrastructure
 
-Terraform currently manages the first layer of AWS networking:
+Terraform manages the AWS networking foundation, which has evolved from the initial public subnet into a more restrictive private infrastructure design.
+
+The initial networking foundation includes:
+
+```text
 VPC
-└── Public Subnet
-    ├── Route Table
-    ├── Route Table Association
-    ├── Internet Gateway
-    └── Internet Route
-    
-This is the starting point for a larger network security design.
-The next stages will introduce more restrictive network architecture, private resources, controlled egress, and additional visibility.
+ |
+ +---- Public Subnet
+ |       |
+ |       +---- Route Table
+ |       +---- Internet Gateway
+ |       +---- Internet Route
+ |
+ +---- Private Subnet
+         |
+         +---- Private EC2
+         |
+         +---- SSM Interface Endpoints
+```
+
+The private EC2 access design uses Systems Manager Session Manager, allowing management access without assigning the instance a public IP address or opening inbound SSH access.
+
+VPC Flow Logs and CloudWatch Logs provide additional visibility into network traffic for investigation.
+
 ## Secure CI/CD
+
 One of the first major security decisions in the lab was avoiding long-lived AWS credentials in GitHub Actions.
-The workflow is:
+
+The authentication flow is:
+
+```text
 GitHub Actions
       |
       v
@@ -110,10 +205,13 @@ STS Temporary Credentials
       |
       v
 AWS APIs
+```
 
-The goal is simple: GitHub gets temporary credentials for the work it needs to perform instead of relying on permanent access keys.
+The goal is simple: GitHub Actions receives temporary credentials for the work it is authorized to perform rather than relying on permanent AWS access keys.
+
 This is also tied to the repository workflow:
 
+```text
 Feature Branch
       |
       v
@@ -123,16 +221,45 @@ Pull Request
 Automated Terraform Checks
       |
       v
-Review
+Review and Approval
       |
       v
 Squash Merge
       |
       v
 Protected main
+      |
+      v
+Controlled Deployment
+```
+
+Terraform validation and planning are separated from infrastructure deployment to establish clearer permission boundaries.
+
+## Python security automation
+
+The project is now expanding into Python-based AWS security automation.
+
+The initial implementation focuses on selected sensitive CloudTrail-style events:
+
+- `DeleteTrail`
+- `StopLogging`
+- `CreateAccessKey`
+
+The workflow uses separate Python modules for detection, severity classification, and reporting.
+
+Detected findings are enriched with severity information while preserving the original event records.
+
+The next development stage is to connect the integrated workflow to real AWS CloudTrail events using Boto3, then expand detection and alerting capabilities.
+
+See [Python Security Automation – AWS CloudTrail](./docs/python-security-automation.md).
+
 ## Why I am building this
+
 I wanted a project that goes beyond learning individual AWS services or memorizing Terraform syntax.
+
 The real goal is to understand how these areas work together:
+
+```text
 Identity
    +
 Infrastructure
@@ -146,67 +273,102 @@ Monitoring
 Automation
    +
 Incident Response
-That means some of the most useful moments in this project have actually been the failures: broken trust policies, credential issues, Terraform state problems, branch conflicts, and CI failures.
-Each one has become part of the learning process.
+```
 
-## Technology
+Some of the most valuable moments in this project have actually been the failures: broken trust policies, credential issues, Terraform state problems, branch conflicts, and CI failures.
 
-| Area                   | Technology                                             |
-| ---------------------- | ------------------------------------------------------ |
-| Cloud                  | AWS                                                    |
-| Infrastructure as Code | Terraform                                              |
-| Identity               | IAM, STS, GitHub OIDC                                  |
-| CI/CD                  | GitHub Actions                                         |
-| Automation             | Python, PowerShell                                     |
-| CLI                    | AWS CLI                                                |
-| Version Control        | Git, GitHub                                            |
-| Security               | IAM, CloudTrail, GuardDuty, Security Hub, VPC controls |
+Each one has become part of the engineering and troubleshooting process.
+
+## Technology stack
+
+| Area | Technology |
+|---|---|
+| Cloud | AWS |
+| Infrastructure as Code | Terraform |
+| Identity and Authentication | IAM, STS, GitHub OIDC |
+| CI/CD | GitHub Actions |
+| Network Security | VPC, Subnets, Route Tables, Security Groups, VPC Flow Logs |
+| Monitoring and Logging | CloudTrail, CloudWatch Logs |
+| Private Access | AWS Systems Manager Session Manager |
+| Automation | Python, Boto3, PowerShell |
+| CLI | AWS CLI |
+| Version Control | Git, GitHub |
 
 ## Repository structure
+
+```text
 enterprise-security-lab/
-├── .github/
-│   └── workflows/
-│       ├── aws-oidc-test.yml
-│       └── terraform.yml
-│
-├── terraform/
-│   ├── main.tf
-│   ├── variables.tf
-│   ├── outputs.tf
-│   └── .terraform.lock.hcl
-│
-├── docs/
-│   └── ...
-│
-└── README.md
-The `docs/` directory will continue to grow as individual security controls, troubleshooting lessons, and architecture decisions are documented.
+|
++-- .github/
+|   +-- workflows/
+|       +-- aws-oidc-test.yml
+|       +-- terraform.yml
+|       +-- terraform-apply.yml
+|
++-- terraform/
+|   +-- main.tf
+|   +-- variables.tf
+|   +-- outputs.tf
+|   +-- README.md
+|
++-- python/
+|   +-- cloudtrail/
+|       +-- store_result.py
+|       +-- reusable_classification_function.py
+|       +-- security_report.py
+|       +-- ...
+|
++-- docs/
+|   +-- README.md
+|   +-- milestone-2-secure-terraform-cicd.md
+|   +-- milestone-3-controlled-terraform-deployment.md
+|   +-- milestone-4-network-security-foundation.md
+|   +-- milestone-5-vpc-flow-logs-investigation.md
+|   +-- milestone-6-secure-private-ec2-access.md
+|   +-- python-security-automation.md
+|   +-- ...
+|
++-- README.md
+```
+
+The `docs/` directory contains milestone documentation, architecture explanations, troubleshooting notes, and implementation details.
+
 ## What's next
-The roadmap is intentionally incremental.
-### Cloud infrastructure
-* Private subnet architecture
-* Controlled egress
-* Security groups
-* Network ACLs
-* VPC Flow Logs
-### AWS security
-* CloudTrail
-* GuardDuty
-* Security Hub
-* Centralized logging
-* KMS encryption
-* Additional least-privilege IAM roles
-### Automation
-* Python security automation
-* Detection and response workflows
-* Incident-response automation
-* PowerShell AWS and Windows operations
-### CI/CD
-* Least-privilege Terraform state access
-* Controlled Terraform deployment workflow
-* Environment protection
-* Separate permissions for validation and deployment
+
+The roadmap is intentionally incremental. The focus is on extending and improving the existing environment rather than simply adding more AWS services.
+
+### Python and security automation
+- Connect the integrated detection workflow to live CloudTrail events using Boto3.
+- Expand detection rules and event analysis.
+- Implement severity-based filtering and reporting.
+- Develop automated security alerting.
+- Explore incident investigation and response automation.
+
+### AWS security and monitoring
+- Expand CloudTrail monitoring and investigation.
+- Explore GuardDuty and Security Hub.
+- Develop centralized security logging.
+- Implement KMS encryption where appropriate.
+- Continue refining least-privilege IAM permissions.
+
+### Network security
+- Refine private subnet architecture.
+- Develop controlled egress.
+- Review security group and Network ACL configurations.
+- Expand VPC Flow Logs investigation and network visibility.
+
+### CI/CD and infrastructure security
+- Continue refining Terraform state access permissions.
+- Improve controlled Terraform deployment.
+- Strengthen environment protection and deployment approvals.
+- Maintain separate permissions for validation and deployment.
+
 ## Follow the build
+
 This project is intentionally being developed incrementally.
 
 The idea is not to jump straight to a finished architecture. Each milestone is implemented, tested, documented, and then carried forward into the next one.
-If you are interested in cloud security, AWS, Terraform, IAM, or secure CI/CD, feel free to explore the repository, open an Issue, start a Discussion, or share an approach you would use differently.
+
+If you are interested in cloud security, AWS, Terraform, IAM, or secure CI/CD, feel free to explore the repository, open an Issue, start a Discussion, or share an approach you would take differently.
+
+**Repository:** https://github.com/mess-yimam-sec/enterprise-security-lab
