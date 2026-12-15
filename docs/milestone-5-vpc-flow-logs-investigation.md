@@ -39,9 +39,9 @@ This gave me deterministic traffic between two real network interfaces inside th
 
 After the test instances generated traffic, CloudWatch contained a real VPC Flow Log record:
 
-```text
+
 2 149957954264 eni-0a562ed36c8efc00e 10.10.2.84 10.10.2.40 46428 443 6 1 60 1791242586 1791242616 ACCEPT OK
-```
+
 
 The important fields showed:
 
@@ -63,7 +63,7 @@ VPC Flow Logs provide network-flow metadata rather than packet payload contents.
 
 ## How the Pieces Fit Together
 
-```text
+
 Terraform / GitHub Actions
           |
           v
@@ -85,7 +85,7 @@ CloudWatch Logs
     |
     v
 Network Investigation
-```
+
 
 The actual TCP traffic is the event occurring on the network. VPC Flow Logs observe that traffic and create metadata describing the flow. CloudWatch Logs provides the centralized location where those Flow Log records can be retained, searched, and investigated.
 
@@ -101,7 +101,7 @@ CloudTrail showed that the `TerminateInstances` API operation had been called th
 
 This demonstrated another useful investigation path:
 
-```text
+
 Unexpected infrastructure change
           |
           v
@@ -118,7 +118,7 @@ Terraform Apply output
           |
           v
 Root cause confirmed
-```
+
 
 ## IAM and Terraform Lessons
 

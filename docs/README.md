@@ -26,8 +26,6 @@ For example, giving an IAM role permissions is not enough by itself. The trust r
 
 That became especially important when GitHub Actions began authenticating to AWS through OIDC.
 
----
-
 ## Terraform and CI/CD
 
 After establishing the identity foundation, I started managing the AWS environment with Terraform and building a controlled GitHub workflow around infrastructure changes.
@@ -36,7 +34,10 @@ Instead of treating Terraform as something I only run from my laptop, the projec
 
 The workflow includes:
 
-```text
+Instead of treating Terraform as something I only run from my laptop, the project uses a workflow where infrastructure changes are reviewed and validated before deployment.
+
+The workflow includes:
+
 Feature Branch
       |
       v
@@ -56,7 +57,6 @@ Deployment Approval
       |
       v
 Terraform Apply
-```
 
 GitHub Actions authenticates to AWS using OIDC and receives temporary credentials through AWS STS rather than relying on long-lived AWS access keys stored in GitHub.
 
@@ -65,11 +65,35 @@ GitHub Actions authenticates to AWS using OIDC and receives temporary credential
 - [Terraform CI/CD Validation](./terraform-cicd-validation.md)
 - [Terraform Infrastructure and Configuration](../terraform/README.md)
 
----
-
 ## Infrastructure as Code
 
 Terraform is used to build and manage the AWS infrastructure for the lab.
+
+The networking foundation has expanded beyond the initial public subnet to include private infrastructure.
+
+The architecture includes:
+
+VPC
+ |
+ +---- Public Subnet
+ |       |
+ |       +---- Route Table
+ |       +---- Route Table Association
+ |       +---- Internet Gateway
+ |       +---- Internet Route
+ |
+ +---- Private Subnet
+         |
+         +---- Private EC2
+         |
+         +---- SSM Interface Endpoints
+
+
+The lab also uses VPC Flow Logs and CloudWatch Logs to provide visibility into network traffic and support investigation.
+
+Terraform state is stored remotely in Amazon S3 rather than being committed to the repository. The state configuration uses S3 versioning and public-access protection.
+
+=======
 
 The networking foundation has expanded beyond the initial public subnet to include private infrastructure.
 
@@ -90,17 +114,10 @@ VPC
          +---- Private EC2
          |
          +---- SSM Interface Endpoints
-```
 
 The lab also uses VPC Flow Logs and CloudWatch Logs to provide visibility into network traffic and support investigation.
 
 Terraform state is stored remotely in Amazon S3 rather than being committed to the repository. The state configuration uses S3 versioning and public-access protection.
-
-For Terraform-specific documentation and code structure, see:
-
-[Terraform Infrastructure →](../terraform/README.md)
-
----
 
 ## Secure Terraform Deployment
 
@@ -112,7 +129,6 @@ The CI workflow can inspect and plan infrastructure changes, while the Apply wor
 
 The deployment path looks like this:
 
-```text
 GitHub Actions
       |
       v
@@ -155,6 +171,42 @@ The investigation exercises included:
 
 The goal is to understand how network-level evidence can support security investigation and troubleshooting.
 
+## Secure Private EC2 Access
+
+The lab also introduced private EC2 access through AWS Systems Manager Session Manager.
+
+The design focuses on managing private infrastructure without exposing instances directly to the public internet.
+
+The implementation includes:
+
+- A private EC2 instance without a public IP address.
+- Systems Manager Session Manager for administrative access.
+- SSM interface VPC endpoints.
+- An IAM instance profile for the EC2 instance.
+- Security group controls supporting communication with the SSM endpoints.
+
+This stage demonstrates how private infrastructure can be managed without depending on inbound SSH access.
+
+The Apply workflow also uses the protected `terraform-deploy` GitHub environment so that deployment requires approval before Terraform is allowed to make infrastructure changes.
+
+This was an important step in moving the project from simply running Terraform in CI to building a controlled deployment process.
+
+
+## Network Security and Monitoring
+
+As the infrastructure developed, the project expanded into network security and visibility.
+
+This stage introduced VPC Flow Logs and CloudWatch Logs to support investigation of network traffic.
+
+The investigation exercises included:
+
+- Reviewing VPC Flow Log records.
+- Understanding ACCEPT and REJECT traffic actions.
+- Using CloudWatch Logs to inspect network activity.
+- Connecting network visibility to the broader security monitoring objectives of the lab.
+
+The goal is to understand how network-level evidence can support security investigation and troubleshooting.
+
 ---
 
 ## Secure Private EC2 Access
@@ -172,8 +224,6 @@ The implementation includes:
 - Security group controls supporting communication with the SSM endpoints.
 
 This stage demonstrates how private infrastructure can be managed without depending on inbound SSH access.
-
----
 
 ## Python Security Automation
 
@@ -197,8 +247,6 @@ The next step is to connect the integrated detection and reporting workflow to l
 ### Documentation
 
 - [Python Security Automation — AWS CloudTrail](./python-security-automation.md)
-
----
 
 ## Troubleshooting and Lessons Learned
 
@@ -305,8 +353,6 @@ The next phase of the lab focuses on extending the existing architecture and imp
 - Maintain separate permissions for validation and deployment.
 
 As each major stage is completed, I will add or update its documentation and link it here.
-
----
 
 ## Navigation
 

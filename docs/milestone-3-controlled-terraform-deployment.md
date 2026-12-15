@@ -38,7 +38,7 @@ CI/CD](./milestone-2-secure-terraform-cicd.md)
 
 ## Deployment Flow
 
-``` text
+ text
 Terraform Change
        |
        v

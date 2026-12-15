@@ -17,7 +17,7 @@ This milestone documents how the Enterprise Security Lab connects GitHub Actions
 
 ## Architecture at a glance
 
-```text
+
 Developer
   ↓
 Feature branch
@@ -31,7 +31,7 @@ GitHub Actions
 Amazon S3 remote state
   ↓
 AWS infrastructure
-```
+
 
 ## Why this matters
 
