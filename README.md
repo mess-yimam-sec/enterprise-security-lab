@@ -62,6 +62,17 @@ Explore how IAM, STS, and GitHub OIDC establish workload identity and temporary 
 **Infrastructure and CI/CD**
 
 See how Terraform and GitHub Actions are used to validate, plan, and deploy infrastructure through controlled workflows.
+feature/python-cloudtrail-automation
+
+**Network security**
+
+Explore the VPC architecture, private subnet design, VPC Flow Logs, and network traffic investigation.
+
+**Private infrastructure access**
+
+See how AWS Systems Manager Session Manager provides access to private EC2 instances without requiring public IP addresses or inbound SSH access.
+
+
 
 **Network security**
 
@@ -80,6 +91,8 @@ For implementation details and troubleshooting lessons, see the [documentation d
 ## How the pieces fit together
 
 The lab connects source control, workload identity, infrastructure validation, and AWS deployment.
+
+feature/python-cloudtrail-automation
 
 
 Developer
@@ -119,7 +132,6 @@ Infrastructure deployment follows a separate controlled workflow, with a dedicat
 
 The security architecture also extends beyond deployment:
 
-
 AWS Infrastructure
        |
        +---- IAM and Access Controls
@@ -152,6 +164,8 @@ AWS Infrastructure
           Security Reporting
 
 
+
+
 The Python workflow is currently tested with sample event records; live CloudTrail integration remains future work.
 
 This is the part of the project I find most valuable: the security controls are connected instead of treated as separate exercises.
@@ -162,6 +176,9 @@ Terraform manages the AWS networking foundation, which has evolved from the init
 
 The initial networking foundation includes:
 
+
+
+The initial networking foundation includes:
 
 VPC
  |
@@ -177,7 +194,6 @@ VPC
          |
          +---- SSM Interface Endpoints
 
-
 The private EC2 access design uses Systems Manager Session Manager, allowing management access without assigning the instance a public IP address or opening inbound SSH access.
 
 VPC Flow Logs and CloudWatch Logs provide additional visibility into network traffic for investigation.
@@ -187,7 +203,6 @@ VPC Flow Logs and CloudWatch Logs provide additional visibility into network tra
 One of the first major security decisions in the lab was avoiding long-lived AWS credentials in GitHub Actions.
 
 The authentication flow is:
-
 
 GitHub Actions
       |
@@ -208,6 +223,13 @@ AWS APIs
 
 
 The goal is simple: GitHub Actions receives temporary credentials for the work it is authorized to perform rather than relying on permanent AWS access keys.
+
+
+The goal is simple: GitHub Actions receives temporary credentials for the work it is authorized to perform rather than relying on permanent AWS access keys.
+
+This is also tied to the repository workflow:
+
+
 
 This is also tied to the repository workflow:
 
@@ -295,7 +317,6 @@ Each one has become part of the engineering and troubleshooting process.
 | Version Control | Git, GitHub |
 
 ## Repository structure
-
 
 enterprise-security-lab/
 |
