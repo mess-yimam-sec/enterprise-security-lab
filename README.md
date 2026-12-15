@@ -81,7 +81,7 @@ For implementation details and troubleshooting lessons, see the [documentation d
 
 The lab connects source control, workload identity, infrastructure validation, and AWS deployment.
 
-```text
+
 Developer
     |
     v
@@ -113,13 +113,13 @@ GitHub Actions
               |
               v
         AWS Infrastructure
-```
+
 
 Infrastructure deployment follows a separate controlled workflow, with a dedicated IAM role and protected deployment environment.
 
 The security architecture also extends beyond deployment:
 
-```text
+
 AWS Infrastructure
        |
        +---- IAM and Access Controls
@@ -150,7 +150,7 @@ AWS Infrastructure
                  |
                  v
           Security Reporting
-```
+
 
 The Python workflow is currently tested with sample event records; live CloudTrail integration remains future work.
 
@@ -162,7 +162,7 @@ Terraform manages the AWS networking foundation, which has evolved from the init
 
 The initial networking foundation includes:
 
-```text
+
 VPC
  |
  +---- Public Subnet
@@ -176,7 +176,7 @@ VPC
          +---- Private EC2
          |
          +---- SSM Interface Endpoints
-```
+
 
 The private EC2 access design uses Systems Manager Session Manager, allowing management access without assigning the instance a public IP address or opening inbound SSH access.
 
@@ -188,7 +188,7 @@ One of the first major security decisions in the lab was avoiding long-lived AWS
 
 The authentication flow is:
 
-```text
+
 GitHub Actions
       |
       v
@@ -205,13 +205,13 @@ STS Temporary Credentials
       |
       v
 AWS APIs
-```
+
 
 The goal is simple: GitHub Actions receives temporary credentials for the work it is authorized to perform rather than relying on permanent AWS access keys.
 
 This is also tied to the repository workflow:
 
-```text
+
 Feature Branch
       |
       v
@@ -231,7 +231,7 @@ Protected main
       |
       v
 Controlled Deployment
-```
+
 
 Terraform validation and planning are separated from infrastructure deployment to establish clearer permission boundaries.
 
@@ -259,7 +259,7 @@ I wanted a project that goes beyond learning individual AWS services or memorizi
 
 The real goal is to understand how these areas work together:
 
-```text
+
 Identity
    +
 Infrastructure
@@ -273,7 +273,7 @@ Monitoring
 Automation
    +
 Incident Response
-```
+
 
 Some of the most valuable moments in this project have actually been the failures: broken trust policies, credential issues, Terraform state problems, branch conflicts, and CI failures.
 
@@ -296,7 +296,7 @@ Each one has become part of the engineering and troubleshooting process.
 
 ## Repository structure
 
-```text
+
 enterprise-security-lab/
 |
 +-- .github/
@@ -329,7 +329,7 @@ enterprise-security-lab/
 |   +-- ...
 |
 +-- README.md
-```
+
 
 The `docs/` directory contains milestone documentation, architecture explanations, troubleshooting notes, and implementation details.
 

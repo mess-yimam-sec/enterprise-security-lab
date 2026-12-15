@@ -36,7 +36,7 @@ Instead of treating Terraform as something I only run from my laptop, the projec
 
 The workflow includes:
 
-```text
+
 Feature Branch
       |
       v
@@ -56,7 +56,7 @@ Deployment Approval
       |
       v
 Terraform Apply
-```
+
 
 GitHub Actions authenticates to AWS using OIDC and receives temporary credentials through AWS STS rather than relying on long-lived AWS access keys stored in GitHub.
 
@@ -75,7 +75,7 @@ The networking foundation has expanded beyond the initial public subnet to inclu
 
 The architecture includes:
 
-```text
+
 VPC
  |
  +---- Public Subnet
@@ -90,7 +90,7 @@ VPC
          +---- Private EC2
          |
          +---- SSM Interface Endpoints
-```
+
 
 The lab also uses VPC Flow Logs and CloudWatch Logs to provide visibility into network traffic and support investigation.
 
@@ -112,7 +112,7 @@ The CI workflow can inspect and plan infrastructure changes, while the Apply wor
 
 The deployment path looks like this:
 
-```text
+
 GitHub Actions
       |
       v
@@ -132,7 +132,7 @@ Terraform Apply
       |
       v
 AWS Infrastructure
-```
+
 
 The Apply workflow also uses the protected `terraform-deploy` GitHub environment so that deployment requires approval before Terraform is allowed to make infrastructure changes.
 
