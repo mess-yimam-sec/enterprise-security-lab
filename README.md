@@ -224,12 +224,7 @@ AWS APIs
 
 The goal is simple: GitHub Actions receives temporary credentials for the work it is authorized to perform rather than relying on permanent AWS access keys.
 
-
-The goal is simple: GitHub Actions receives temporary credentials for the work it is authorized to perform rather than relying on permanent AWS access keys.
-
 This is also tied to the repository workflow:
-
-
 
 This is also tied to the repository workflow:
 
